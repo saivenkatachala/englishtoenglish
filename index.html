@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>English Speech to Text</title>
+
+<style>
+body{font-family:Arial;background:#f2f5f9;padding:30px}
+.container{
+  max-width:800px;
+  margin:auto;
+  background:#fff;
+  padding:25px;
+  border-radius:10px
+}
+button{
+  padding:10px 18px;
+  margin:6px;
+  font-size:14px;
+  cursor:pointer
+}
+textarea{
+  width:100%;
+  height:150px;
+  margin-top:10px;
+  font-size:16px;
+  padding:10px
+}
+.status{font-weight:bold;margin:10px 0}
+.green{color:green}
+.red{color:red}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🎤 English Speech → Text</h2>
+
+<button onclick="startSpeech()">Start</button>
+<button onclick="stopSpeech()">Stop</button>
+<button onclick="copyText()">📋 Copy</button>
+<button onclick="clearText()">Clear</button>
+
+<div class="status">
+Status: <span id="status" class="red">Stopped</span>
+</div>
+
+<textarea id="outputText" placeholder="Speak English..."></textarea>
+</div>
+
+<script>
+let recognition;
+let finalText = "";
+
+/* ---------- START ---------- */
+function startSpeech(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    alert("Use Chrome or Edge browser");
+    return;
+  }
+
+  finalText = "";
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = e => {
+    let interim = "";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal){
+        finalText += e.results[i][0].transcript + " ";
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    document.getElementById("outputText").value = finalText + interim;
+  };
+
+  recognition.onstart = ()=>{
+    document.getElementById("status").textContent = "Listening...";
+    document.getElementById("status").className = "green";
+  };
+
+  recognition.onend = ()=>{
+    document.getElementById("status").textContent = "Stopped";
+    document.getElementById("status").className = "red";
+  };
+
+  recognition.start();
+}
+
+/* ---------- STOP ---------- */
+function stopSpeech(){
+  if(recognition) recognition.stop();
+}
+
+/* ---------- COPY ---------- */
+function copyText(){
+  const txt = document.getElementById("outputText");
+  txt.select();
+  txt.setSelectionRange(0,99999);
+  document.execCommand("copy");
+  alert("Copied!");
+}
+
+/* ---------- CLEAR ---------- */
+function clearText(){
+  finalText="";
+  document.getElementById("outputText").value="";
+}
+</script>
+
+</body>
+</html>
